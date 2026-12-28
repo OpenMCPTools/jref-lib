@@ -1,4 +1,4 @@
-import * as JsonPointer from "@hyperjump/json-pointer";
+import { pointerAppend, pointerGet } from "@hyperjump/json-pointer";
 
 const JREF_PROPERTY_NAME = "$ref";
 
@@ -53,7 +53,7 @@ export const parse = (text, reviver) => {
 
       // lookup/resolve ptr on root to get reference result
       try {
-        target = JsonPointer.get(pointer, parsed);
+        target = pointerGet(pointer, parsed);
         if (target === undefined || pointer.includes(JREF_PROPERTY_NAME)) {
           throw new Error("No such location");
         }
@@ -91,7 +91,7 @@ export const stringify = (value, replacer, space) => {
 
     if (typeof replacedValue === "object" && replacedValue !== null) {
       const parentPointer = values.get(this);
-      const pointer = parentPointer === undefined ? JsonPointer.nil : JsonPointer.append(key, parentPointer);
+      const pointer = parentPointer === undefined ? "" : pointerAppend(key, parentPointer);
       values.set(replacedValue, pointer);
       if (typeof value === "object" && value !== null && value !== replacedValue) {
         values.set(value, pointer);
