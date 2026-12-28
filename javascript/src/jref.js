@@ -7,7 +7,7 @@ export const parse = (text, reviver) => {
   /** @type Map<{ $ref: string }, { key: string, parent: Record<string, any>}> */
   const references = new Map();
 
-  const parsed = JSON.parse(text, function (key, value) {
+  const parsed = JSON.parse(text, function (key, value, context) {
     if (this?.[JREF_PROPERTY_NAME] !== undefined) {
       for (const key in this) {
         if (key !== JREF_PROPERTY_NAME) {
@@ -29,7 +29,7 @@ export const parse = (text, reviver) => {
       references.set(value, { key, parent: this });
     }
 
-    return reviver ? reviver(key, value) : value;
+    return reviver ? reviver(key, value, context) : value;
   });
 
   // Resolve references

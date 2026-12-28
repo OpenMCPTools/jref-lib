@@ -563,6 +563,16 @@ describe("JRef", () => {
     expect(() => JRef.parse(json)).toThrow("Reference value must be a string");
   });
 
+  test("reviver is given the source text of primitive values", () => {
+    const json = `{ "a": 12345678901234567890 }`;
+
+    const result = JRef.parse(json, (_key, value, context) => {
+      return context.source === undefined ? value : BigInt(context.source);
+    });
+
+    expect(result.a).toBe(12345678901234567890n);
+  });
+
   test("reviver that replaces a reference is respected", () => {
     const json = `{
       "a": 42,
