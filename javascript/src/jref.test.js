@@ -573,6 +573,46 @@ describe("JRef", () => {
     expect(result.a).toBe(12345678901234567890n);
   });
 
+  test("reviver is called with the holder as `this`", () => {
+    const json = `{ "a": { "b": 1 }, "c": [2] }`;
+
+    /** @type any[] */
+    const expected = [];
+    JSON.parse(json, function (key, value) {
+      expected.push([key, structuredClone(this)]);
+      return value;
+    });
+
+    /** @type any[] */
+    const actual = [];
+    JRef.parse(json, function (key, value) {
+      actual.push([key, structuredClone(this)]);
+      return value;
+    });
+
+    expect(actual).toEqual(expected);
+  });
+
+  test("replacer is called with the holder as `this`", () => {
+    const subject = { a: { b: 1 }, c: [2] };
+
+    /** @type any[] */
+    const expected = [];
+    JSON.stringify(subject, function (key, value) {
+      expected.push([key, this]);
+      return value;
+    });
+
+    /** @type any[] */
+    const actual = [];
+    JRef.stringify(subject, function (key, value) {
+      actual.push([key, this]);
+      return value;
+    });
+
+    expect(actual).toEqual(expected);
+  });
+
   test("reviver that replaces a reference is respected", () => {
     const json = `{
       "a": 42,

@@ -29,7 +29,7 @@ export const parse = (text, reviver) => {
       references.set(value, { key, parent: this });
     }
 
-    return reviver ? reviver(key, value, context) : value;
+    return reviver ? reviver.call(this, key, value, context) : value;
   });
 
   // Resolve references
@@ -82,7 +82,7 @@ export const stringify = (value, replacer, space) => {
       return { [JREF_PROPERTY_NAME]: encodeRef(pointer) };
     }
 
-    let replacedValue = replacer ? replacer(key, value) : value;
+    let replacedValue = replacer ? replacer.call(this, key, value) : value;
 
     const replacedPointer = values.get(replacedValue);
     if (replacedPointer !== undefined) {
