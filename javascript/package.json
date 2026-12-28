@@ -1,6 +1,6 @@
 {
   "name": "@openmcptools/jref",
-  "version": "1.0.2",
+  "version": "1.1.0",
   "description": "Parse and stringify for JSON Reference (JRef).",
   "main": "src/jref.js",
   "types": "src/jref.d.ts",
