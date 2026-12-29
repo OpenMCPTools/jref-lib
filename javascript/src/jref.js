@@ -1,4 +1,5 @@
 import { pointerAppend, pointerGet } from "@hyperjump/json-pointer";
+import { escapeKeys, unescapeKeys, unescapeNameFn} from "./jref.util.js";
 
 const JREF_PROPERTY_NAME = "$ref";
 
@@ -64,7 +65,7 @@ export const parse = (text, reviver) => {
     parent[key] = target;
   }
 
-  return parsed;
+  return unescapeKeys(parsed);
 };
 
 /** @type JSON["stringify"] */
@@ -75,14 +76,17 @@ export const stringify = (value, replacer, space) => {
 
   /** @type WeakMap<object, string> */
   const values = new WeakMap();
-
-  return JSON.stringify(value, function (key, value) {
+  
+  return JSON.stringify(escapeKeys(value), function (key, value) {
+	
     const pointer = values.get(value);
     if (pointer !== undefined) {
       return { [JREF_PROPERTY_NAME]: encodeRef(pointer) };
     }
 
-    let replacedValue = replacer ? replacer.call(this, key, value) : value;
+	const unescapedKey = unescapeNameFn(key);
+
+    let replacedValue = replacer ? replacer.call(this, unescapedKey, value) : value;
 
     const replacedPointer = values.get(replacedValue);
     if (replacedPointer !== undefined) {
@@ -91,7 +95,7 @@ export const stringify = (value, replacer, space) => {
 
     if (typeof replacedValue === "object" && replacedValue !== null) {
       const parentPointer = values.get(this);
-      const pointer = parentPointer === undefined ? "" : pointerAppend(key, parentPointer);
+      const pointer = parentPointer === undefined ? "" : pointerAppend(unescapedKey, parentPointer);
       values.set(replacedValue, pointer);
       if (typeof value === "object" && value !== null && value !== replacedValue) {
         values.set(value, pointer);

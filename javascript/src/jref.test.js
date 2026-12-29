@@ -646,4 +646,19 @@ describe("JRef", () => {
     expect(result.a).toBe(42);
     expect(result.b).toBeUndefined();
   });
+  
+  test("escaped names are stringified escaped", () => {
+    const value = {"$ref":"#/a","$$ref":1,"b":{"$ref":"#/c"},"$foo":2};
+    const json = JRef.stringify(value);
+
+	expect(String(json)).to.equal('{"$$ref":"#/a","$$$ref":1,"b":{"$$ref":"#/c"},"$foo":2}');
+  });
+
+  test("escaped names are parsed unescaped", () => {
+	const value = '{"$$ref":"#/a","$$$ref":1,"b":{"$$ref":"#/c"},"$foo":2}';
+	const parsed = JRef.parse(value);
+
+    expect(parsed).toStrictEqual({"$ref":"#/a","$$ref":1,"b":{"$ref":"#/c"},"$foo":2});
+  });
+
 });
